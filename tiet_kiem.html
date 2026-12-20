@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiết kiệm — Trạm Gió Ngọt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg1: #dff4ff;
+      --bg2: #fce7f3;
+      --bg3: #e0f2fe;
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --text: #334155;
+      --ok: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      color: var(--text);
+      padding: 20px 16px 40px;
+      overflow-x: hidden;
+    }
+
+    .wrap { max-width: 1080px; margin: 0 auto; }
+
+    /* Thanh trên: trái là liên kết trang chủ, phải là dropdown tài khoản */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      border-radius: 24px;
+      padding: 14px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 28px rgba(14, 165, 233, 0.12);
+      position: relative;
+      z-index: 30;
+      overflow: visible;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0369a1;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .account-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .account-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: #be185d;
+      background: #fdf2f8;
+      border: 1.5px solid #fbcfe8;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .account-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 230px;
+      background: #ffffff;
+      border: 1.5px solid #fbcfe8;
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: 0 16px 32px rgba(15, 23, 42, 0.16);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .account-menu[hidden] { display: none !important; }
+
+    .account-meta {
+      padding: 8px 10px;
+      border-bottom: 1px solid #fce7f3;
+      margin-bottom: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .account-meta strong { font-size: 14px; color: #0f172a; }
+    .account-meta span { font-size: 12px; color: #64748b; }
+
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+    .menu-item:hover { background: #fdf2f8; color: #be185d; }
+    .menu-item.primary { color: #0369a1; background: #f0f9ff; }
+    .menu-item.danger { color: #e11d48; background: #fff1f2; }
+
+    .btn {
+      border: none; border-radius: 12px; padding: 8px 14px;
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      cursor: pointer; background: rgba(255,255,255,0.88); color: #0369a1;
+      box-shadow: 0 4px 12px rgba(14,165,233,0.12);
+    }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--glass); backdrop-filter: blur(16px);
+      border: 1.5px solid var(--glass-border); border-radius: 28px;
+      padding: 22px; box-shadow: 0 16px 36px rgba(56, 189, 248, 0.14);
+    }
+    .card h2 { text-align: center; font-size: 19px; color: #0369a1; margin-bottom: 14px; }
+
+    .jar-area { display: flex; flex-direction: column; align-items: center; margin-bottom: 14px; }
+    .jar-knob {
+      width: 34px; height: 16px; border-radius: 999px;
+      background: #fff; border: 3px solid #7dd3fc;
+      margin-bottom: -5px; z-index: 3;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.06);
+    }
+    .jar-knob.pink { border-color: #f9a8d4; }
+    .jar-lid {
+      width: 152px; height: 24px; border-radius: 12px 12px 8px 8px;
+      background: linear-gradient(90deg, #bae6fd, #fff, #bae6fd);
+      border: 2.5px solid #fff;
+      margin-bottom: -4px; z-index: 2; position: relative;
+      box-shadow: 0 4px 10px rgba(14,165,233,0.14);
+    }
+    .jar-lid.pink {
+      background: linear-gradient(90deg, #fbcfe8, #fff, #fbcfe8);
+      box-shadow: 0 4px 10px rgba(244,114,182,0.16);
+    }
+    .jar-bow {
+      position: absolute; right: 12px; top: -8px; font-size: 16px;
+      transform: rotate(12deg);
+    }
+    .jar {
+      position: relative; width: 220px; height: 215px;
+      border-radius: 36px 36px 64px 64px;
+      border: 4px solid rgba(255,255,255,0.96);
+      background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(186,230,253,0.38));
+      box-shadow: inset 12px 0 18px rgba(255,255,255,0.65), 0 14px 30px rgba(14,165,233,0.18);
+      overflow: hidden;
+    }
+    .jar.goal-jar {
+      background: linear-gradient(180deg, rgba(255,255,255,0.58), rgba(252,231,243,0.52));
+      box-shadow: inset 12px 0 18px rgba(255,255,255,0.7), 0 14px 30px rgba(244,114,182,0.18);
+    }
+    .jar-face {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      width: 116px; height: 26px; pointer-events: none; z-index: 4; opacity: 0.72;
+    }
+    .jar.shake { animation: shake 0.35s ease; }
+    @keyframes shake {
+      0%, 100% { transform: rotate(0); }
+      25% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+      75% { transform: rotate(-2deg); }
+    }
+
+    .coins-inside {
+      position: absolute; inset: 38px 10px 10px;
+      display: flex; flex-wrap: wrap-reverse; align-content: flex-start; justify-content: center;
+      gap: 4px; overflow-y: auto;
+    }
+    .coin-in-jar {
+      width: 44px; height: 44px; cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease;
+    }
+    .coin-in-jar:hover {
+      transform: translateY(-6px) scale(1.16);
+      filter: drop-shadow(0 6px 10px rgba(244,114,182,0.45)); z-index: 5;
+    }
+
+    .clouds-inside {
+      position: absolute; inset: 38px 12px 12px;
+      display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 6px;
+    }
+    .cloud-item { font-size: 32px; animation: float 2.8s ease-in-out infinite; }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .summary {
+      margin-top: 12px; background: rgba(255,255,255,0.9);
+      padding: 8px 18px; border-radius: 999px;
+      font-weight: 700; font-size: 15px; color: #0369a1;
+    }
+
+    .tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .coin-btn {
+      background: rgba(255,255,255,0.86); border: 1.5px solid #fff; border-radius: 18px;
+      padding: 10px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-family: inherit; font-weight: 700; font-size: 13px; color: var(--text);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .coin-btn:hover { transform: translateY(-4px) scale(1.03); box-shadow: 0 10px 20px rgba(244,114,182,0.22); }
+    .coin-btn svg { width: 54px; height: 54px; }
+
+    .goal-form {
+      display: grid;
+      grid-template-columns: 1.4fr 0.75fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 520px) {
+      .goal-form { grid-template-columns: 1fr; }
+    }
+    .goal-form input {
+      padding: 10px 12px; border-radius: 14px;
+      border: 1.5px solid #cbd5e1; background: rgba(255,255,255,0.92);
+      font-family: inherit; font-size: 14px; outline: none; min-width: 0;
+    }
+    .goal-list { list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+    .goal-item {
+      background: rgba(255,255,255,0.88); border-radius: 16px;
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .goal-item.done { background: rgba(209,250,229,0.78); }
+    .goal-item.done .goal-text { text-decoration: line-through; color: #047857; }
+    .goal-left { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; min-width: 0; }
+    .goal-check {
+      width: 22px; height: 22px; border-radius: 8px; flex-shrink: 0;
+      border: 2px solid #38bdf8; background: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 13px;
+    }
+    .goal-item.done .goal-check { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .goal-meta { display: flex; flex-direction: column; min-width: 0; }
+    .goal-text { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .goal-amount { font-size: 12px; font-weight: 700; color: #db2777; }
+    .goal-del { border: none; background: transparent; color: #94a3b8; cursor: pointer; font-size: 16px; }
+
+    .flying {
+      position: fixed; z-index: 9999; pointer-events: none;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+    }
+
+    .flying-cloud {
+      position: fixed; z-index: 9999; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.15s ease;
+    }
+    .flying-cloud .cloud-emoji {
+      font-size: 42px;
+      filter: drop-shadow(0 8px 16px rgba(14, 165, 233, 0.28));
+    }
+    .flying-cloud .congrats-tag {
+      background: rgba(255, 255, 255, 0.96);
+      color: #0369a1;
+      border: 2px solid #bae6fd;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(244, 114, 182, 0.25);
+    }
+
+    .flying-cloud-down {
+      position: fixed; z-index: 9999; pointer-events: none; font-size: 36px;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.75s ease;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 10001;
+    }
+    .modal-backdrop[hidden] { display: none !important; }
+    .modal-card {
+      width: 100%; max-width: 380px; background: #fff; border-radius: 24px;
+      padding: 20px; box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-card h3 { color: #0369a1; font-size: 18px; }
+    .modal-row { font-size: 14px; color: #334155; line-height: 1.5; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="index.html">☁️ Trạm Gió Ngọt</a>
+
+      <div class="account-wrap" id="accountWrap">
+        <button class="account-btn" id="accountBtn" type="button" aria-expanded="false" aria-controls="accountMenu">
+          <span id="accountLabel">✨ Khách dùng thử</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+
+        <div class="account-menu" id="accountMenu" role="menu" hidden>
+          <div class="account-meta">
+            <strong id="accountNameText">Khách dùng thử</strong>
+            <span id="accountStatusText">Chưa đăng nhập</span>
+          </div>
+          <button class="menu-item" id="accountInfoBtn" type="button" role="menuitem">Thông tin tài khoản</button>
+          <button class="menu-item primary" id="authActionBtn" type="button" role="menuitem">Đăng nhập / Đăng ký</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Hũ Đựng Tiền</h2>
+        <div class="jar-area">
+          <div class="jar-knob"></div>
+          <div class="jar-lid"><span class="jar-bow">🎀</span></div>
+          <div class="jar" id="moneyJar">
+            <svg class="jar-face" viewBox="0 0 120 28">
+              <ellipse cx="22" cy="15" rx="7" ry="4" fill="#fda4af"/>
+              <ellipse cx="98" cy="15" rx="7" ry="4" fill="#fda4af"/>
+              <path d="M36 12q4-5 8 0M76 12q4-5 8 0" fill="none" stroke="#0369a1" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M54 15q6 6 12 0" fill="none" stroke="#0369a1" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            <div class="coins-inside" id="coinsInside"></div>
+          </div>
+          <div class="summary">Tổng tiền: <span id="totalMoney">0k</span></div>
+        </div>
+        <div class="tray" id="coinTray"></div>
+      </section>
+
+      <section class="card">
+        <h2>Hũ Mục Tiêu</h2>
+        <div class="jar-area">
+          <div class="jar-knob pink"></div>
+          <div class="jar-lid pink"><span class="jar-bow">✨</span></div>
+          <div class="jar goal-jar" id="goalJar">
+            <svg class="jar-face" viewBox="0 0 120 28">
+              <ellipse cx="22" cy="15" rx="7" ry="4" fill="#f9a8d4"/>
+              <ellipse cx="98" cy="15" rx="7" ry="4" fill="#f9a8d4"/>
+              <path d="M36 12q4-5 8 0M76 12q4-5 8 0" fill="none" stroke="#be185d" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M54 15q6 6 12 0" fill="none" stroke="#be185d" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            <div class="clouds-inside" id="cloudsInside"></div>
+          </div>
+          <div class="summary" id="goalCount">Số lượng mục tiêu: 0 / 0</div>
+        </div>
+
+        <form class="goal-form" id="goalForm">
+          <input id="goalInput" type="text" placeholder="Tên mục tiêu..." required />
+          <input id="goalAmountInput" type="number" min="0" step="1" placeholder="Tiền (k)" required />
+          <button class="btn" type="submit">+ Thêm</button>
+        </form>
+        <ul class="goal-list" id="goalList"></ul>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="accountModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle">Thông tin tài khoản</h3>
+      <div class="modal-row" id="modalBody"></div>
+      <div class="modal-actions">
+        <button class="btn" id="closeModalBtn" type="button">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="congratsBanner" style="
+    position: fixed; top: 18px; left: 50%; z-index: 10000;
+    transform: translate(-50%, -140%); opacity: 0; pointer-events: none;
+    background: rgba(255,255,255,0.95); border: 2px solid #f9a8d4;
+    color: #be185d; padding: 10px 20px; border-radius: 999px;
+    font-weight: 700; font-size: 14px;
+    box-shadow: 0 12px 28px rgba(244,114,182,0.28);
+    transition: transform 0.35s cubic-bezier(0.22,1,0.36,1), opacity 0.35s ease;
+  "></div>
+    <script src="auth-guard.js"></script>
+<script>
+  if (!window.TGNAuth || typeof window.TGNAuth.requireAuthOrRedirect !== "function") {
+    window.location.replace("login.html");
+    throw new Error("AUTH_GUARD_MISSING");
+  }
+  if (!window.TGNAuth.requireAuthOrRedirect("tiet_kiem.html", "Bạn cần đăng nhập để mở Hũ Tiết Kiệm.")) {
+    throw new Error("AUTH_REQUIRED");
+  }
+</script>
+  <script>
+    const DENOMS = [
+      { value: 10,  label: "10k",  c1: "#e0f2fe", c2: "#7dd3fc", text: "#0369a1", perk: "cloud" },
+      { value: 20,  label: "20k",  c1: "#d1fae5", c2: "#6ee7b7", text: "#047857", perk: "leaf" },
+      { value: 50,  label: "50k",  c1: "#fce7f3", c2: "#f9a8d4", text: "#be185d", perk: "bow" },
+      { value: 100, label: "100k", c1: "#fef3c7", c2: "#fcd34d", text: "#b45309", perk: "star" },
+      { value: 200, label: "200k", c1: "#ede9fe", c2: "#c4b5fd", text: "#6d28d9", perk: "heart" },
+      { value: 500, label: "500k", c1: "#ffe4e6", c2: "#fda4af", text: "#be123c", perk: "crown" }
+    ];
+
+    const STORAGE_KEY = "tgn_saving_goals_k_v4";
+    let state = {
+      coins: [],
+      goals: [
+        { id: "1", text: "Không mua trà sữa hôm nay", amountK: 30, done: false },
+        { id: "2", text: "Bỏ heo cuối tuần", amountK: 50, done: false }
+      ]
+    };
+    let soundOn = true;
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try { state = { ...state, ...JSON.parse(saved) }; } catch (_) {}
+    }
+
+    const moneyJar = document.getElementById("moneyJar");
+    const goalJar = document.getElementById("goalJar");
+    const coinsInside = document.getElementById("coinsInside");
+    const cloudsInside = document.getElementById("cloudsInside");
+    const totalMoneyEl = document.getElementById("totalMoney");
+    const goalCountEl = document.getElementById("goalCount");
+    const coinTray = document.getElementById("coinTray");
+    const goalList = document.getElementById("goalList");
+    const congratsBanner = document.getElementById("congratsBanner");
+
+    /* Dropdown tài khoản */
+    const accountWrap = document.getElementById("accountWrap");
+    const accountBtn = document.getElementById("accountBtn");
+    const accountMenu = document.getElementById("accountMenu");
+    const accountLabel = document.getElementById("accountLabel");
+    const accountNameText = document.getElementById("accountNameText");
+    const accountStatusText = document.getElementById("accountStatusText");
+    const accountInfoBtn = document.getElementById("accountInfoBtn");
+    const authActionBtn = document.getElementById("authActionBtn");
+    const accountModal = document.getElementById("accountModal");
+    const modalBody = document.getElementById("modalBody");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    function getCurrentUser() {
+      try {
+        return JSON.parse(localStorage.getItem("tgn_current_user") || "null");
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function closeAccountMenu() {
+      accountMenu.setAttribute("hidden", "");
+      accountBtn.setAttribute("aria-expanded", "false");
+    }
+
+    function renderAccountHeader() {
+      const user = getCurrentUser();
+      const isLoggedIn = Boolean(user && (user.name || user.email || user.uid));
+
+      if (isLoggedIn) {
+        const displayName = user.name || user.email;
+        accountLabel.textContent = `✨ ${displayName}`;
+        accountNameText.textContent = displayName;
+        accountStatusText.textContent = user.email ? `${user.email} · Đã đăng nhập` : "Đã đăng nhập";
+
+        authActionBtn.hidden = false;
+        authActionBtn.textContent = "Đăng xuất";
+        authActionBtn.className = "menu-item danger";
+      } else {
+        accountLabel.textContent = "✨ Khách dùng thử";
+        accountNameText.textContent = "Khách dùng thử";
+        accountStatusText.textContent = "Chế độ dùng thử";
+
+        authActionBtn.hidden = false;
+        authActionBtn.textContent = "Đăng nhập / Đăng ký";
+        authActionBtn.className = "menu-item primary";
+      }
+    }
+
+    accountBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = accountMenu.hasAttribute("hidden");
+      accountMenu.toggleAttribute("hidden", !willOpen);
+      accountBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!accountWrap.contains(e.target)) closeAccountMenu();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeAccountMenu();
+        accountModal.setAttribute("hidden", "");
+      }
+    });
+
+    accountInfoBtn.addEventListener("click", () => {
+      closeAccountMenu();
+      const user = getCurrentUser();
+      if (user && (user.name || user.email || user.uid)) {
+        modalBody.innerHTML = `
+          <div><strong>Tên tài khoản:</strong> ${user.name || "Chưa đặt tên"}</div>
+          <div><strong>Email:</strong> ${user.email || "Không có"}</div>
+          <div><strong>Trạng thái:</strong> Đã đăng nhập</div>
+        `;
+      } else {
+        modalBody.innerHTML = `
+          <div><strong>Tài khoản:</strong> Khách dùng thử</div>
+          <div><strong>Lưu trữ:</strong> Dữ liệu đang lưu tạm trên trình duyệt này.</div>
+        `;
+      }
+      accountModal.removeAttribute("hidden");
+    });
+
+    authActionBtn.addEventListener("click", async () => {
+      closeAccountMenu();
+      const user = getCurrentUser();
+      if (user && (user.name || user.email || user.uid)) {
+        if (typeof window.tgnSignOut === "function") {
+          try { await window.tgnSignOut(); } catch (_) {}
+        }
+        if (window.TGNAuth && typeof window.TGNAuth.clearSessionAndGoLogin === "function") {
+          window.TGNAuth.clearSessionAndGoLogin();
+        } else {
+          ["tgn_current_user", "tgn_user_name", "tgn_account_name"].forEach((k) => localStorage.removeItem(k));
+          window.location.replace("login.html");
+        }
+      } else {
+        window.location.replace("login.html");
+      }
+    });
+
+    closeModalBtn.addEventListener("click", () => accountModal.setAttribute("hidden", ""));
+    accountModal.addEventListener("click", (e) => {
+      if (e.target === accountModal) accountModal.setAttribute("hidden", "");
+    });
+
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function formatMoneyK(amountK) {
+      const n = Math.max(0, Math.floor(Number(amountK || 0)));
+      if (n === 0) return "0k";
+      const ty = Math.floor(n / 1000000);
+      const remAfterTy = n % 1000000;
+      const tr = Math.floor(remAfterTy / 1000);
+      const k = remAfterTy % 1000;
+      const parts = [];
+      if (ty > 0) parts.push(`${ty.toLocaleString("vi-VN")} tỷ`);
+      if (tr > 0) parts.push(`${tr}tr`);
+      if (k > 0) parts.push(`${k}k`);
+      return parts.join(" ");
+    }
+
+    function showCongrats(goalName) {
+      congratsBanner.textContent = `☁️ Chúc mừng bạn đã hoàn thành mục tiêu: "${goalName}"!`;
+      congratsBanner.style.opacity = "1";
+      congratsBanner.style.transform = "translate(-50%, 0)";
+      clearTimeout(congratsBanner._t);
+      congratsBanner._t = setTimeout(() => {
+        congratsBanner.style.opacity = "0";
+        congratsBanner.style.transform = "translate(-50%, -140%)";
+      }, 2400);
+    }
+
+    function flyCloudUp(fromRect, goalName) {
+      const el = document.createElement("div");
+      el.className = "flying-cloud";
+      el.innerHTML = `
+        <div class="cloud-emoji">☁️</div>
+        <div class="congrats-tag">🎉 Đã hoàn thành: ${goalName}</div>
+      `;
+      el.style.left = fromRect.left + fromRect.width / 2 - 70 + "px";
+      el.style.top = fromRect.top + "px";
+      el.style.width = "140px";
+      document.body.appendChild(el);
+      requestAnimationFrame(() => {
+        el.style.transform = "translateY(-190px) scale(1.08)";
+        el.style.opacity = "0";
+      });
+      setTimeout(() => el.remove(), 1200);
+    }
+
+    function flyCloudDown(fromRect, toRect) {
+      const el = document.createElement("div");
+      el.className = "flying-cloud-down";
+      el.textContent = "☁️";
+      el.style.left = fromRect.left + fromRect.width / 2 - 18 + "px";
+      el.style.top = fromRect.top + fromRect.height / 2 - 18 + "px";
+      document.body.appendChild(el);
+      const dx = (toRect.left + 20) - (fromRect.left + fromRect.width / 2 - 18);
+      const dy = (toRect.top + toRect.height / 2 - 18) - (fromRect.top + fromRect.height / 2 - 18);
+      requestAnimationFrame(() => {
+        el.style.transform = `translate(${dx}px, ${dy}px) scale(0.85)`;
+        el.style.opacity = "0.15";
+      });
+      setTimeout(() => el.remove(), 780);
+    }
+
+    function renderPerk(perk) {
+      switch (perk) {
+        case "cloud": return `<circle cx="17" cy="15" r="7" fill="#fff"/><circle cx="47" cy="15" r="7" fill="#fff"/>`;
+        case "leaf": return `<path d="M32 6c7 0 11 5 9 11-5 1-9-2-9-11z" fill="#34d399" stroke="#fff" stroke-width="1.8"/>`;
+        case "bow": return `<path d="M22 12l10 5-10 5zm20 0l-10 5 10 5z" fill="#f472b6" stroke="#fff" stroke-width="1.6"/><circle cx="32" cy="17" r="3.5" fill="#fff"/>`;
+        case "star": return `<polygon points="32,5 35,12 42,12 36.5,16.5 38.5,23 32,19 25.5,23 27.5,16.5 22,12 29,12" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/>`;
+        case "heart": return `<path d="M32 18c-3-6-11-6-11 1 0 5 11 11 11 11s11-6 11-11c0-7-8-7-11-1z" fill="#fb7185" stroke="#fff" stroke-width="1.4" transform="translate(0,-10) scale(0.75) translate(10,12)"/>`;
+        case "crown": return `<path d="M21 17l4-9 7 6 7-6 4 9z" fill="#fde047" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`;
+        default: return "";
+      }
+    }
+
+    function createCuteCoinSVG(d) {
+      const id = "cute_" + d.label;
+      return `
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${d.c1}"/><stop offset="100%" stop-color="${d.c2}"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="29" fill="none" stroke="#fff" stroke-width="3.2" stroke-dasharray="5 4"/>
+          <circle cx="32" cy="33" r="25" fill="url(#${id})" stroke="#fff" stroke-width="2.5"/>
+          <ellipse cx="23" cy="20" rx="6" ry="3.5" transform="rotate(-25 23 20)" fill="rgba(255,255,255,0.65)"/>
+          ${renderPerk(d.perk)}
+          <circle cx="24" cy="31" r="2.6" fill="${d.text}"/><circle cx="40" cy="31" r="2.6" fill="${d.text}"/>
+          <circle cx="24.9" cy="30.1" r="0.9" fill="#fff"/><circle cx="40.9" cy="30.1" r="0.9" fill="#fff"/>
+          <ellipse cx="19.5" cy="34.5" rx="3.4" ry="2" fill="#fda4af" opacity="0.75"/>
+          <ellipse cx="44.5" cy="34.5" rx="3.4" ry="2" fill="#fda4af" opacity="0.75"/>
+          <path d="M28.5 34.5q3.5 4.2 7 0" fill="none" stroke="${d.text}" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="17" y="40" width="30" height="14" rx="7" fill="rgba(255,255,255,0.85)"/>
+          <text x="32" y="50.2" text-anchor="middle" font-family="Quicksand, sans-serif" font-weight="700" font-size="10.5" fill="${d.text}">${d.label}</text>
+        </svg>
+      `;
+    }
+
+    let audioCtx = null;
+    function playCoinSound(undo = false) {
+      if (!soundOn) return;
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = undo ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(undo ? 760 : 1200, now);
+      osc.frequency.exponentialRampToValueAtTime(undo ? 420 : 1850, now + 0.12);
+      gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.24);
+    }
+
+    function playCloudSound(toMoney = true) {
+      if (!soundOn) return;
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      (toMoney ? [523, 659, 784] : [784, 659, 523]).forEach((f, i) => {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.value = f;
+        const t = audioCtx.currentTime + i * 0.08;
+        gain.gain.setValueAtTime(0.1, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + 0.28);
+      });
+    }
+
+    function fly(fromRect, toRect, html, delay = 0) {
+      setTimeout(() => {
+        const el = document.createElement("div");
+        el.className = "flying"; el.innerHTML = html;
+        el.style.left = fromRect.left + fromRect.width / 2 - 26 + "px";
+        el.style.top = fromRect.top + fromRect.height / 2 - 26 + "px";
+        el.style.width = "52px"; el.style.height = "52px";
+        document.body.appendChild(el);
+        requestAnimationFrame(() => {
+          const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
+          const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
+          el.style.transform = `translate(${dx}px, ${dy}px) scale(0.76)`;
+          el.style.opacity = "0.2";
+        });
+        setTimeout(() => el.remove(), 680);
+      }, delay);
+    }
+
+    function shake(el) {
+      el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+    }
+
+    function render() {
+      coinsInside.innerHTML = "";
+      let coinTotalK = 0;
+      state.coins.forEach((val, idx) => {
+        coinTotalK += val;
+        const d = DENOMS.find(x => x.value === val) || DENOMS[0];
+        const div = document.createElement("div");
+        div.className = "coin-in-jar"; div.title = `Bấm để hoàn tác ${d.label}`;
+        div.innerHTML = createCuteCoinSVG(d);
+        div.addEventListener("click", () => {
+          const btn = coinTray.querySelector(`[data-val="${val}"]`);
+          if (btn) fly(div.getBoundingClientRect(), btn.getBoundingClientRect(), createCuteCoinSVG(d));
+          state.coins.splice(idx, 1);
+          playCoinSound(true); shake(moneyJar); save(); render();
+        });
+        coinsInside.appendChild(div);
+      });
+      totalMoneyEl.textContent = formatMoneyK(coinTotalK);
+      totalMoneyEl.title = `${coinTotalK.toLocaleString("vi-VN")}k`;
+
+      cloudsInside.innerHTML = "";
+      goalList.innerHTML = "";
+      let done = 0;
+      state.goals.forEach((g) => {
+        if (g.done) {
+          done++;
+          const cloud = document.createElement("div");
+          cloud.className = "cloud-item"; cloud.textContent = "☁️";
+          cloudsInside.appendChild(cloud);
+        }
+        const li = document.createElement("li");
+        li.className = "goal-item" + (g.done ? " done" : "");
+        li.innerHTML = `
+          <div class="goal-left">
+            <div class="goal-check">${g.done ? "✓" : ""}</div>
+            <div class="goal-meta">
+              <div class="goal-text">${g.text}</div>
+              <div class="goal-amount" title="${Number(g.amountK || 0).toLocaleString("vi-VN")}k">${formatMoneyK(g.amountK)}</div>
+            </div>
+          </div>
+          <button class="goal-del" title="Xóa">✕</button>
+        `;
+        li.querySelector(".goal-left").addEventListener("click", () => {
+          g.done = !g.done;
+          const gRect = goalJar.getBoundingClientRect();
+          const liRect = li.getBoundingClientRect();
+          if (g.done) {
+            flyCloudUp(gRect, g.text);
+            showCongrats(g.text);
+            playCloudSound(true);
+            shake(goalJar);
+          } else {
+            flyCloudDown(gRect, liRect);
+            playCloudSound(false);
+          }
+          save();
+          render();
+        });
+        li.querySelector(".goal-del").addEventListener("click", () => {
+          state.goals = state.goals.filter(x => x.id !== g.id);
+          save(); render();
+        });
+        goalList.appendChild(li);
+      });
+      goalCountEl.textContent = `Số lượng mục tiêu: ${done} / ${state.goals.length}`;
+    }
+
+    DENOMS.forEach((d) => {
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "coin-btn"; btn.dataset.val = d.value;
+      btn.innerHTML = `${createCuteCoinSVG(d)}<span>+${d.label}</span>`;
+      btn.addEventListener("click", () => {
+        fly(btn.getBoundingClientRect(), moneyJar.getBoundingClientRect(), createCuteCoinSVG(d));
+        state.coins.push(d.value);
+        playCoinSound(false); setTimeout(() => shake(moneyJar), 320); save(); render();
+      });
+      coinTray.appendChild(btn);
+    });
+
+    document.getElementById("goalForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("goalInput");
+      const amtInput = document.getElementById("goalAmountInput");
+      const text = nameInput.value.trim();
+      const amountK = Math.max(0, Number(amtInput.value || 0));
+      if (!text) return;
+      state.goals.unshift({ id: String(Date.now()), text, amountK, done: false });
+      nameInput.value = ""; amtInput.value = "";
+      save(); render();
+    });
+
+    renderAccountHeader();
+    render();
+
+    window.addEventListener("pageshow", (event) => {
+      const hasGuard = Boolean(window.TGNAuth && typeof window.TGNAuth.requireAuthOrRedirect === "function");
+      const user = hasGuard ? window.TGNAuth.getCurrentUser() : getCurrentUser();
+      const isLoggedIn = Boolean(user && (user.name || user.email || user.uid));
+
+      if (event.persisted || !isLoggedIn) {
+        if (hasGuard) {
+          window.TGNAuth.requireAuthOrRedirect(
+            "tiet_kiem.html",
+            "Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại."
+          );
+        } else {
+          window.location.replace("login.html");
+        }
+      }
+    });
+  </script>
+  </body>
+</html>

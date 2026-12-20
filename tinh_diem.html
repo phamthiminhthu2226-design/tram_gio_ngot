@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dự Báo Điểm Học Phần — Trạm Gió Ngọt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="auth-guard.js"></script>
+  <style>
+    :root {
+      --sky-top: #cbeeff;
+      --sky-mid: #e8f7ff;
+      --pink-glow: #ffd6ea;
+      --glass: rgba(255, 255, 255, 0.84);
+      --glass-strong: rgba(255, 255, 255, 0.94);
+      --ink: #0f3a52;
+      --muted: #5a7a8e;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --rose: #db2777;
+      --rose-soft: #fdf2f8;
+      --ok: #059669;
+      --ok-soft: #d1fae5;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --bad: #dc2626;
+      --bad-soft: #fee2e2;
+      --line: rgba(14, 165, 233, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Quicksand", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 14% 12%, var(--pink-glow), transparent 44%),
+        radial-gradient(circle at 88% 18%, #bae6fd, transparent 48%),
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 58%, #fff5fa 100%);
+      padding: 18px 14px 48px;
+      overflow-x: hidden;
+    }
+
+    .bg-clouds {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-cloud {
+      position: absolute;
+      font-size: clamp(44px, 7vw, 86px);
+      opacity: 0.28;
+      filter: drop-shadow(0 10px 18px rgba(14, 165, 233, 0.12));
+      animation: drift 26s ease-in-out infinite alternate;
+    }
+    .bg-cloud:nth-child(1) { top: 8%; left: -4%; animation-duration: 30s; }
+    .bg-cloud:nth-child(2) { top: 28%; right: -5%; animation-duration: 34s; animation-delay: -9s; }
+    .bg-cloud:nth-child(3) { bottom: 10%; left: 10%; animation-duration: 28s; animation-delay: -16s; }
+
+    @keyframes drift {
+      from { transform: translateX(0) translateY(0); }
+      to { transform: translateX(36px) translateY(-10px); }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* Topbar đồng bộ Trạm Gió Ngọt */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      padding: 13px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 28px rgba(14, 165, 233, 0.12);
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0369a1;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .account-wrap {
+      position: relative;
+    }
+
+    .account-btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #be185d;
+      background: var(--rose-soft);
+      border: 1.5px solid #fbcfe8;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .account-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(219, 39, 119, 0.14);
+    }
+
+    .account-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 220px;
+      background: var(--glass-strong);
+      border: 1.5px solid #fbcfe8;
+      border-radius: 18px;
+      padding: 8px;
+      box-shadow: 0 16px 34px rgba(15, 58, 82, 0.16);
+      z-index: 40;
+    }
+
+    .account-menu[hidden] { display: none; }
+
+    .account-meta {
+      padding: 8px 10px;
+      border-bottom: 1px solid #fce7f3;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .account-meta strong {
+      display: block;
+      color: var(--ink);
+      font-size: 13.5px;
+    }
+
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      background: transparent;
+      border: 0;
+      border-radius: 12px;
+      padding: 9px 12px;
+      cursor: pointer;
+    }
+
+    .menu-item:hover { background: var(--rose-soft); color: var(--rose); }
+    .menu-item.danger { color: var(--bad); }
+    .menu-item.danger:hover { background: var(--bad-soft); }
+
+    /* Dải tab chuyển môn */
+    .course-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      margin-bottom: 12px;
+      scrollbar-width: thin;
+    }
+
+    .course-tab {
+      flex: 0 0 auto;
+      min-width: 132px;
+      text-align: left;
+      font-family: inherit;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      border-radius: 18px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .course-tab.active {
+      background: var(--glass-strong);
+      border-color: var(--rose);
+      box-shadow: 0 10px 22px rgba(219, 39, 119, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .course-tab-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      display: block;
+    }
+
+    .course-tab-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--rose);
+      margin-top: 2px;
+      display: block;
+    }
+
+    .add-course-btn {
+      flex: 0 0 auto;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--glass);
+      border: 2px dashed rgba(2, 132, 199, 0.45);
+      border-radius: 18px;
+      padding: 12px 16px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .add-course-btn:hover { background: var(--accent-soft); }
+
+    /* Card chính */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 14px 34px rgba(14, 165, 233, 0.12);
+      margin-bottom: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .seg-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .mini-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid var(--line);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .mini-btn.danger:hover { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Bảng thành phần */
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .comp-table th {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .comp-table td {
+      padding: 8px 6px;
+      border-bottom: 1px dashed rgba(14, 165, 233, 0.14);
+      vertical-align: middle;
+    }
+
+    .comp-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid rgba(14, 165, 233, 0.22);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .comp-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+
+    .num-input { text-align: center; }
+
+    .del-row-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .del-row-btn:hover {
+      color: var(--bad);
+      background: var(--bad-soft);
+      border-color: #fecaca;
+    }
+
+    .table-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .add-row-btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: transparent;
+      border: 0;
+      padding: 6px 4px;
+      cursor: pointer;
+    }
+
+    .weight-pill {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .weight-pill.bad {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    /* Khối dự báo */
+    .pass-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      border: 1.5px solid #bae6fd;
+      margin-bottom: 14px;
+    }
+
+    .pass-banner.ok { background: var(--ok-soft); border-color: #a7f3d0; }
+    .pass-banner.warn { background: var(--warn-soft); border-color: #fde68a; }
+    .pass-banner.bad { background: var(--bad-soft); border-color: #fecaca; }
+
+    .pass-text { font-size: 14.5px; font-weight: 700; }
+    .pass-score { font-size: 22px; font-weight: 700; }
+
+    .hero-target {
+      text-align: center;
+      padding: 12px 14px 18px;
+      border-bottom: 1.5px dashed var(--line);
+      margin-bottom: 16px;
+    }
+
+    .hero-target-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .hero-target-value {
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--rose);
+      margin-top: 4px;
+    }
+
+    .hero-target-value span { font-size: 18px; color: var(--muted); font-weight: 600; }
+
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .grade-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .grade-cell {
+      font-family: inherit;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid rgba(14, 165, 233, 0.16);
+      border-radius: 18px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .grade-cell:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .grade-cell.active {
+      border-color: var(--rose);
+      background: var(--rose-soft);
+      box-shadow: 0 8px 18px rgba(219, 39, 119, 0.14);
+    }
+
+    .grade-cell:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .grade-letter {
+      display: block;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .grade-need {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 3px;
+    }
+
+    .grade-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .grade-tag.pass { background: var(--ok-soft); color: var(--ok); }
+    .grade-tag.fail { background: var(--bad-soft); color: var(--bad); }
+
+    /* Chế độ kéo thử */
+    .sim-box {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .sim-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--rose);
+      cursor: pointer;
+    }
+
+    .notice {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-clouds" aria-hidden="true">
+    <div class="bg-cloud">☁️</div>
+    <div class="bg-cloud">☁️</div>
+    <div class="bg-cloud">☁️</div>
+  </div>
+
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="index.html">☁️ Trạm Gió Ngọt</a>
+      <div class="account-wrap">
+        <button class="account-btn" id="accountBtn" type="button" aria-expanded="false">
+          ✨ <span id="accountLabel">Tài khoản</span> ▾
+        </button>
+        <div class="account-menu" id="accountMenu" hidden>
+          <div class="account-meta">
+            <strong id="menuName">Đang tải...</strong>
+            <span id="menuSub">Phiên Trạm Gió Ngọt</span>
+          </div>
+          <button class="menu-item danger" id="logoutBtn" type="button">Đăng xuất</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="course-bar" id="courseBar" aria-label="Danh sách học phần"></nav>
+
+    <section class="card" id="editorCard">
+      <div class="card-head">
+        <h1 class="card-title" id="courseTitle">Môn 1</h1>
+        <div class="controls-row">
+          <div class="seg-group" role="group" aria-label="Phân loại học phần">
+            <button class="seg-btn" id="typeGeneralBtn" type="button">Đại cương</button>
+            <button class="seg-btn" id="typeMajorBtn" type="button">Chuyên ngành</button>
+          </div>
+          <button class="mini-btn danger" id="deleteCourseBtn" type="button">Xóa môn</button>
+        </div>
+      </div>
+
+      <div class="presets">
+        <span>Mẫu hệ số nhanh:</span>
+        <button class="mini-btn" type="button" data-preset="10-30-60">10 / 30 / 60</button>
+        <button class="mini-btn" type="button" data-preset="20-20-60">20 / 20 / 60</button>
+        <button class="mini-btn" type="button" data-preset="40-60">40 / 60</button>
+        <button class="mini-btn" type="button" data-preset="50-50">50 / 50</button>
+      </div>
+
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Thành phần</th>
+            <th style="width: 110px; text-align: center;">Tỉ lệ (%)</th>
+            <th style="width: 110px; text-align: center;">Điểm</th>
+            <th style="width: 44px;"></th>
+          </tr>
+        </thead>
+        <tbody id="compBody"></tbody>
+      </table>
+
+      <div class="table-foot">
+        <button class="add-row-btn" id="addCompBtn" type="button">+ Thêm thành phần</button>
+        <span class="weight-pill" id="weightPill">Tổng 100%</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="pass-banner" id="passBanner">
+        <div class="pass-text" id="passText">Để qua môn, điểm cuối kỳ cần tối thiểu</div>
+        <div class="pass-score" id="passScore">— / 10</div>
+      </div>
+
+      <div class="hero-target">
+        <div class="hero-target-label" id="heroLabel">Để được B+, điểm Cuối kỳ cần tối thiểu</div>
+        <div class="hero-target-value" id="heroValue">— <span>/ 10</span></div>
+      </div>
+
+      <div class="grade-grid" id="gradeGrid"></div>
+
+      <div class="sim-box">
+        <div class="sim-top">
+          <span>Chơi thử điểm cuối kỳ: <strong id="simFinalLabel">0,0</strong></span>
+          <span id="simResultLabel">Tổng kết: —</span>
+        </div>
+        <input type="range" id="simSlider" min="0" max="10" step="0.1" value="0" />
+      </div>
+
+      <p class="notice">
+        Khung đối chiếu Sổ tay K51 / khóa 2025: <strong>Đại cương</strong> đạt từ D (4,0);
+        <strong>Chuyên ngành</strong> đạt từ C (5,5), D/D+ không đạt. Làm tròn đến 1 chữ số thập phân.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const GRADE_BANDS = [
+      { letter: "A",  min: 8.5 },
+      { letter: "B+", min: 7.8 },
+      { letter: "B",  min: 7.0 },
+      { letter: "C+", min: 6.3 },
+      { letter: "C",  min: 5.5 },
+      { letter: "D+", min: 4.8 },
+      { letter: "D",  min: 4.0 },
+      { letter: "F+", min: 3.0 },
+      { letter: "F",  min: 0.0 }
+    ];
+
+    function round1(num) {
+      return Math.round((Number(num) + Number.EPSILON) * 10) / 10;
+    }
+
+    function fmt1(num) {
+      return round1(num).toFixed(1).replace(".", ",");
+    }
+
+    function isPassGrade(letter, type) {
+      if (type === "general") {
+        return ["A", "B+", "B", "C+", "C", "D+", "D"].includes(letter);
+      }
+      return ["A", "B+", "B", "C+", "C"].includes(letter);
+    }
+
+    function getPassThreshold(type) {
+      return type === "general" ? 4.0 : 5.5;
+    }
+
+    function gradeFromScore(score) {
+      const s = round1(score);
+      for (const band of GRADE_BANDS) {
+        if (s >= band.min) return band.letter;
+      }
+      return "F";
+    }
+
+    function fallbackGetUser() {
+      const name = (localStorage.getItem("tgn_user_name") || localStorage.getItem("tgn_account_name") || "").trim();
+      const email = (localStorage.getItem("tgn_current_user") || "").trim();
+      if (!name && !email) return null;
+      return { name: name || email, email };
+    }
+
+    function requireAuth() {
+      const hasGuard = Boolean(window.TGNAuth && typeof window.TGNAuth.requireAuthOrRedirect === "function");
+      const user = hasGuard && typeof window.TGNAuth.getCurrentUser === "function"
+        ? window.TGNAuth.getCurrentUser()
+        : fallbackGetUser();
+
+      const loggedIn = Boolean(user && (user.name || user.email || user.uid));
+      if (!loggedIn) {
+        if (hasGuard) {
+          window.TGNAuth.requireAuthOrRedirect("tinh_diem.html", "Vui lòng đăng nhập để dùng Dự báo điểm.");
+        } else {
+          window.location.replace("login.html?next=tinh_diem.html");
+        }
+        return null;
+      }
+      return user;
+    }
+
+    const currentUser = requireAuth();
+    if (!currentUser) throw new Error("Unauthenticated");
+
+    const accountKey = (currentUser.uid || currentUser.email || currentUser.name || "user")
+      .toString()
+      .toLowerCase()
+      .replace(/[^a-z0-9@._-]/g, "_");
+    const STORAGE_KEY = `tgn_grade_forecast_v1_${accountKey}`;
+
+    function defaultCourse(index = 1) {
+      return {
+        id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name: `Môn ${index}`,
+        type: "major",
+        targetLetter: "B+",
+        components: [
+          { id: "p1", name: "Chuyên cần", weight: 10, score: "", isFinal: false },
+          { id: "p2", name: "Giữa kỳ", weight: 30, score: "", isFinal: false },
+          { id: "p3", name: "Cuối kỳ", weight: 60, score: "", isFinal: true }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.courses) && parsed.courses.length) {
+            return {
+              activeId: parsed.activeId || parsed.courses[0].id,
+              courses: parsed.courses
+            };
+          }
+        }
+      } catch (_) {}
+      const first = defaultCourse(1);
+      return { activeId: first.id, courses: [first] };
+    }
+
+    let state = loadState();
+    let simFinal = 0;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getActiveCourse() {
+      return state.courses.find((c) => c.id === state.activeId) || state.courses[0];
+    }
+
+    function ensureFinalComponent(course) {
+      if (!course.components.some((c) => c.isFinal)) {
+        course.components.push({
+          id: "f_" + Date.now(),
+          name: "Cuối kỳ",
+          weight: 60,
+          score: "",
+          isFinal: true
+        });
+      }
+    }
+
+    function computeForecast(course) {
+      ensureFinalComponent(course);
+      const totalWeight = course.components.reduce((sum, c) => sum + (Number(c.weight) || 0), 0);
+      const finalComp = course.components.find((c) => c.isFinal);
+      const finalWeight = Number(finalComp?.weight) || 0;
+
+      let knownWeighted = 0;
+      for (const c of course.components) {
+        if (c.isFinal) continue;
+        const w = Number(c.weight) || 0;
+        const s = c.score === "" || c.score === null || c.score === undefined ? NaN : Number(c.score);
+        if (!Number.isNaN(s)) knownWeighted += (w / 100) * s;
+      }
+
+      const neededFor = (targetMin) => {
+        if (finalWeight <= 0) return { status: "no_final", value: null };
+        const raw = (targetMin - knownWeighted) / (finalWeight / 100);
+        const r = round1(raw);
+        if (r <= 0) return { status: "done", value: 0 };
+        if (r > 10) return { status: "impossible", value: r };
+        return { status: "ok", value: r };
+      };
+
+      const passThreshold = getPassThreshold(course.type);
+      return {
+        totalWeight,
+        finalWeight,
+        knownWeighted,
+        passThreshold,
+        passNeed: neededFor(passThreshold),
+        bands: GRADE_BANDS.map((b) => ({
+          ...b,
+          pass: isPassGrade(b.letter, course.type),
+          need: neededFor(b.min)
+        }))
+      };
+    }
+
+    // Header tài khoản
+    const accountBtn = document.getElementById("accountBtn");
+    const accountMenu = document.getElementById("accountMenu");
+    const accountLabel = document.getElementById("accountLabel");
+    const menuName = document.getElementById("menuName");
+    const menuSub = document.getElementById("menuSub");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const displayName = currentUser.name || currentUser.email || "Tài khoản";
+    accountLabel.textContent = displayName;
+    menuName.textContent = displayName;
+    menuSub.textContent = currentUser.email || "Đã đăng nhập";
+
+    accountBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const isOpen = !accountMenu.hidden;
+      accountMenu.hidden = isOpen;
+      accountBtn.setAttribute("aria-expanded", String(!isOpen));
+    });
+
+    document.addEventListener("click", () => {
+      accountMenu.hidden = true;
+      accountBtn.setAttribute("aria-expanded", "false");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        accountMenu.hidden = true;
+        accountBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      if (window.TGNAuth && typeof window.TGNAuth.logout === "function") {
+        window.TGNAuth.logout("login.html");
+      } else {
+        ["tgn_current_user", "tgn_user_name", "tgn_account_name"].forEach((k) => localStorage.removeItem(k));
+        window.location.replace("login.html");
+      }
+    });
+
+    // Render giao diện
+    const courseBar = document.getElementById("courseBar");
+    const courseTitle = document.getElementById("courseTitle");
+    const typeGeneralBtn = document.getElementById("typeGeneralBtn");
+    const typeMajorBtn = document.getElementById("typeMajorBtn");
+    const deleteCourseBtn = document.getElementById("deleteCourseBtn");
+    const compBody = document.getElementById("compBody");
+    const addCompBtn = document.getElementById("addCompBtn");
+    const weightPill = document.getElementById("weightPill");
+    const passBanner = document.getElementById("passBanner");
+    const passText = document.getElementById("passText");
+    const passScore = document.getElementById("passScore");
+    const heroLabel = document.getElementById("heroLabel");
+    const heroValue = document.getElementById("heroValue");
+    const gradeGrid = document.getElementById("gradeGrid");
+    const simSlider = document.getElementById("simSlider");
+    const simFinalLabel = document.getElementById("simFinalLabel");
+    const simResultLabel = document.getElementById("simResultLabel");
+
+    function render() {
+      const course = getActiveCourse();
+      state.activeId = course.id;
+      const forecast = computeForecast(course);
+
+      // Tabs
+      courseBar.innerHTML = "";
+      state.courses.forEach((c, idx) => {
+        const f = computeForecast(c);
+        const selectedBand = f.bands.find((b) => b.letter === c.targetLetter) || f.bands[2];
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "course-tab" + (c.id === course.id ? " active" : "");
+        let sub = `${c.targetLetter} · —`;
+        if (selectedBand.need.status === "done") sub = `${c.targetLetter} · Đủ điểm`;
+        else if (selectedBand.need.status === "ok") sub = `${c.targetLetter} · cần ${fmt1(selectedBand.need.value)}`;
+        else if (selectedBand.need.status === "impossible") sub = `${c.targetLetter} · khó`;
+        btn.innerHTML = `<span class="course-tab-title">${c.name || `Môn ${idx + 1}`}</span><span class="course-tab-sub">${sub}</span>`;
+        btn.addEventListener("click", () => {
+          state.activeId = c.id;
+          saveState();
+          render();
+        });
+        courseBar.appendChild(btn);
+      });
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.className = "add-course-btn";
+      addBtn.textContent = "+ Thêm môn học";
+      addBtn.addEventListener("click", () => {
+        const next = defaultCourse(state.courses.length + 1);
+        state.courses.push(next);
+        state.activeId = next.id;
+        saveState();
+        render();
+      });
+      courseBar.appendChild(addBtn);
+
+      // Loại môn
+      courseTitle.textContent = course.name;
+      typeGeneralBtn.classList.toggle("active", course.type === "general");
+      typeMajorBtn.classList.toggle("active", course.type === "major");
+      deleteCourseBtn.disabled = state.courses.length <= 1;
+
+      // Bảng thành phần
+      compBody.innerHTML = "";
+      course.components.forEach((comp) => {
+        const tr = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        const inName = document.createElement("input");
+        inName.className = "comp-input";
+        inName.value = comp.name;
+        inName.addEventListener("change", () => {
+          comp.name = inName.value.trim() || (comp.isFinal ? "Cuối kỳ" : "Thành phần");
+          if (comp.isFinal) courseTitle.textContent = course.name;
+          saveState();
+        });
+        tdName.appendChild(inName);
+
+        const tdWeight = document.createElement("td");
+        const inWeight = document.createElement("input");
+        inWeight.type = "number";
+        inWeight.min = "0";
+        inWeight.max = "100";
+        inWeight.className = "comp-input num-input";
+        inWeight.value = comp.weight;
+        inWeight.addEventListener("input", () => {
+          comp.weight = Math.max(0, Math.min(100, Number(inWeight.value) || 0));
+          saveState();
+          renderForecastOnly(course);
+          updateWeightPill(course);
+        });
+        tdWeight.appendChild(inWeight);
+
+        const tdScore = document.createElement("td");
+        const inScore = document.createElement("input");
+        inScore.type = "number";
+        inScore.min = "0";
+        inScore.max = "10";
+        inScore.step = "0.1";
+        inScore.placeholder = comp.isFinal ? "Dự báo" : "—";
+        inScore.className = "comp-input num-input";
+        inScore.value = comp.score;
+        inScore.addEventListener("input", () => {
+          const val = inScore.value;
+          if (val === "") {
+            comp.score = "";
+          } else {
+            comp.score = Math.max(0, Math.min(10, Number(val) || 0));
+          }
+          if (comp.isFinal && comp.score !== "") {
+            simFinal = round1(comp.score);
+            simSlider.value = String(simFinal);
+          }
+          saveState();
+          renderForecastOnly(course);
+        });
+        tdScore.appendChild(inScore);
+
+        const tdDel = document.createElement("td");
+        if (!comp.isFinal && course.components.length > 2) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "del-row-btn";
+          delBtn.textContent = "✕";
+          delBtn.title = "Xóa thành phần";
+          delBtn.addEventListener("click", () => {
+            course.components = course.components.filter((x) => x.id !== comp.id);
+            saveState();
+            render();
+          });
+          tdDel.appendChild(delBtn);
+        }
+
+        tr.append(tdName, tdWeight, tdScore, tdDel);
+        compBody.appendChild(tr);
+      });
+
+      updateWeightPill(course);
+      renderForecastOnly(course);
+    }
+
+    function updateWeightPill(course) {
+      const total = course.components.reduce((s, c) => s + (Number(c.weight) || 0), 0);
+      weightPill.textContent = `Tổng ${total}%`;
+      weightPill.classList.toggle("bad", total !== 100);
+    }
+
+    function renderForecastOnly(course) {
+      const f = computeForecast(course);
+
+      // Thông báo qua môn
+      passBanner.className = "pass-banner";
+      if (f.finalWeight <= 0) {
+        passBanner.classList.add("warn");
+        passText.textContent = "Chưa có tỉ lệ điểm cuối kỳ";
+        passScore.textContent = "— / 10";
+      } else if (f.passNeed.status === "done") {
+        passBanner.classList.add("ok");
+        passText.textContent = `Để qua môn (${course.type === "general" ? "Đại cương ≥ 4,0" : "Chuyên ngành ≥ 5,5"}), đã đủ điểm`;
+        passScore.textContent = "0,0 / 10";
+      } else if (f.passNeed.status === "impossible") {
+        passBanner.classList.add("bad");
+        passText.textContent = `Để qua môn (${course.type === "general" ? "Đại cương" : "Chuyên ngành"}), không thể đạt`;
+        passScore.textContent = "> 10 / 10";
+      } else {
+        passText.textContent = `Để qua môn (${course.type === "general" ? "Đại cương" : "Chuyên ngành"}), điểm cuối kỳ cần tối thiểu`;
+        passScore.textContent = `${fmt1(f.passNeed.value)} / 10`;
+      }
+
+      // Mục tiêu đang chọn
+      const activeBand = f.bands.find((b) => b.letter === course.targetLetter) || f.bands[2];
+      heroLabel.textContent = `Để được ${activeBand.letter}, điểm Cuối kỳ cần tối thiểu`;
+      if (activeBand.need.status === "done") {
+        heroValue.innerHTML = `0,0 <span>/ 10 (Đã đủ)</span>`;
+      } else if (activeBand.need.status === "ok") {
+        heroValue.innerHTML = `${fmt1(activeBand.need.value)} <span>/ 10</span>`;
+      } else {
+        heroValue.innerHTML = `— <span>/ 10</span>`;
+      }
+
+      // Lưới ô điểm chữ
+      gradeGrid.innerHTML = "";
+      f.bands.forEach((b) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "grade-cell" + (b.letter === course.targetLetter ? " active" : "");
+        btn.disabled = b.need.status === "impossible" || b.need.status === "no_final";
+
+        let needText = "—";
+        if (b.need.status === "done") needText = "0,0";
+        else if (b.need.status === "ok") needText = fmt1(b.need.value);
+
+        btn.innerHTML = `
+          <span class="grade-letter">${b.letter}</span>
+          <span class="grade-need">${needText}</span>
+          <span class="grade-tag ${b.pass ? "pass" : "fail"}">${b.pass ? "Đạt" : "Không đạt"}</span>
+        `;
+        btn.addEventListener("click", () => {
+          course.targetLetter = b.letter;
+          saveState();
+          render();
+        });
+        gradeGrid.appendChild(btn);
+      });
+
+      // Chơi thử
+      simFinalLabel.textContent = fmt1(simFinal);
+      const totalSim = round1(f.knownWeighted + (f.finalWeight / 100) * simFinal);
+      const simLetter = gradeFromScore(totalSim);
+      const simPass = isPassGrade(simLetter, course.type);
+      simResultLabel.textContent = `Tổng kết: ${fmt1(totalSim)} (${simLetter} · ${simPass ? "Đạt" : "Không đạt"})`;
+    }
+
+    typeGeneralBtn.addEventListener("click", () => {
+      getActiveCourse().type = "general";
+      saveState();
+      render();
+    });
+
+    typeMajorBtn.addEventListener("click", () => {
+      getActiveCourse().type = "major";
+      saveState();
+      render();
+    });
+
+    deleteCourseBtn.addEventListener("click", () => {
+      if (state.courses.length <= 1) return;
+      state.courses = state.courses.filter((c) => c.id !== state.activeId);
+      state.activeId = state.courses[0].id;
+      saveState();
+      render();
+    });
+
+    addCompBtn.addEventListener("click", () => {
+      const course = getActiveCourse();
+      const finalIdx = course.components.findIndex((c) => c.isFinal);
+      const newComp = {
+        id: "c_" + Date.now(),
+        name: "Bài tập",
+        weight: 10,
+        score: "",
+        isFinal: false
+      };
+      if (finalIdx >= 0) course.components.splice(finalIdx, 0, newComp);
+      else course.components.push(newComp);
+      saveState();
+      render();
+    });
+
+    document.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const parts = btn.dataset.preset.split("-").map(Number);
+        const course = getActiveCourse();
+        const prevScores = new Map(course.components.map((c) => [c.name, c.score]));
+        if (parts.length === 2) {
+          course.components = [
+            { id: "p1", name: "Quá trình", weight: parts[0], score: prevScores.get("Quá trình") ?? "", isFinal: false },
+            { id: "p2", name: "Cuối kỳ", weight: parts[1], score: prevScores.get("Cuối kỳ") ?? "", isFinal: true }
+          ];
+        } else {
+          course.components = [
+            { id: "p1", name: "Chuyên cần", weight: parts[0], score: prevScores.get("Chuyên cần") ?? "", isFinal: false },
+            { id: "p2", name: "Giữa kỳ", weight: parts[1], score: prevScores.get("Giữa kỳ") ?? "", isFinal: false },
+            { id: "p3", name: "Cuối kỳ", weight: parts[2], score: prevScores.get("Cuối kỳ") ?? "", isFinal: true }
+          ];
+        }
+        saveState();
+        render();
+      });
+    });
+
+    simSlider.addEventListener("input", () => {
+      simFinal = round1(Number(simSlider.value));
+      renderForecastOnly(getActiveCourse());
+    });
+
+    render();
+
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) requireAuth();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập · Trạm Gió Ngọt</title>
+  <style>
+    :root {
+      --sky-top: #bae6fd;
+      --sky-mid: #e0f2fe;
+      --pink-soft: #fdf2f8;
+      --pink-border: #fbcfe8;
+      --pink-text: #be185d;
+      --blue-text: #0369a1;
+      --ink: #0f172a;
+      --muted: #64748b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.9), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(251, 207, 232, 0.65), transparent 45%),
+        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 58%, #fff7fb 100%);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      border-radius: 28px;
+      padding: 28px 26px;
+      box-shadow: 0 20px 45px rgba(14, 165, 233, 0.16);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--blue-text);
+      text-decoration: none;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pink-text);
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .notice {
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
+      color: var(--pink-text);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      color: var(--blue-text);
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+    }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: var(--blue-text);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 15px;
+      border: 1.5px solid transparent;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(14, 165, 233, 0.25);
+    }
+
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      min-height: 18px;
+      color: var(--pink-text);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .footer-link {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .footer-link a {
+      color: var(--blue-text);
+      font-weight: 700;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand-row">
+      <a class="brand" href="index.html">☁️ Trạm Gió Ngọt</a>
+      <span class="badge">Yêu cầu đăng nhập</span>
+    </div>
+
+    <div class="notice" id="authNotice" hidden></div>
+
+    <h1 id="formTitle">Chào mừng trở lại</h1>
+    <p class="subtitle" id="formDesc">Đăng nhập để mở toàn bộ chức năng và đồng bộ tài khoản.</p>
+
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" id="tabLogin">Đăng nhập</button>
+      <button type="button" class="tab" id="tabRegister">Đăng ký</button>
+    </div>
+
+    <form id="authForm">
+      <div class="field" id="nameField" hidden>
+        <label for="displayName">Tên hiển thị</label>
+        <input id="displayName" type="text" placeholder="Ví dụ: Mây Nhỏ" maxlength="40" />
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" required placeholder="ban@example.com" />
+      </div>
+
+      <div class="field">
+        <label for="password">Mật khẩu</label>
+        <input id="password" type="password" required minlength="6" placeholder="Ít nhất 6 ký tự" />
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="submitBtn">Đăng nhập</button>
+    </form>
+
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+
+    <div class="footer-link">
+      <a href="index.html">← Quay về trang chủ (chế độ xem)</a>
+    </div>
+  </main>
+
+  <script src="auth-guard.js"></script>
+  <script>
+    const USERS_KEY = "tgn_local_users";
+    const noticeEl = document.getElementById("authNotice");
+    const tabLogin = document.getElementById("tabLogin");
+    const tabRegister = document.getElementById("tabRegister");
+    const nameField = document.getElementById("nameField");
+    const displayNameInput = document.getElementById("displayName");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const formTitle = document.getElementById("formTitle");
+    const formDesc = document.getElementById("formDesc");
+    const submitBtn = document.getElementById("submitBtn");
+    const authForm = document.getElementById("authForm");
+    const msgEl = document.getElementById("msg");
+
+    const reason = sessionStorage.getItem(window.TGNAuth.REASON_KEY);
+    if (reason) {
+      noticeEl.textContent = reason;
+      noticeEl.hidden = false;
+    }
+
+    let mode = "login";
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const isRegister = mode === "register";
+      tabLogin.classList.toggle("active", !isRegister);
+      tabRegister.classList.toggle("active", isRegister);
+      nameField.hidden = !isRegister;
+      formTitle.textContent = isRegister ? "Tạo tài khoản mới" : "Chào mừng trở lại";
+      formDesc.textContent = isRegister
+        ? "Đăng ký nhanh để mở khóa toàn bộ chức năng trên trình duyệt này."
+        : "Đăng nhập để mở toàn bộ chức năng và đồng bộ tài khoản.";
+      submitBtn.textContent = isRegister ? "Đăng ký" : "Đăng nhập";
+      msgEl.textContent = "";
+    }
+
+    function readUsers() {
+      try {
+        return JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+function saveSessionAndContinue(user) {
+  const cleanUser = {
+    name: user.name || (user.email ? user.email.split("@")[0] : "Thành viên"),
+    email: user.email || "",
+    provider: user.provider || "local"
+  };
+
+  localStorage.removeItem("tgn_user_mode");
+  localStorage.removeItem("tgn_demo_user");
+  localStorage.setItem("tgn_current_user", JSON.stringify(cleanUser));
+  localStorage.setItem("tgn_user_name", cleanUser.name);
+  localStorage.setItem("tgn_account_name", cleanUser.name);
+
+  const nextUrl =
+    window.TGNAuth && typeof window.TGNAuth.consumeRedirectTarget === "function"
+      ? window.TGNAuth.consumeRedirectTarget("index.html")
+      : "index.html";
+
+  window.location.replace(nextUrl);
+}
+
+    tabLogin.addEventListener("click", () => setMode("login"));
+    tabRegister.addEventListener("click", () => setMode("register"));
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+      const nameInput = displayNameInput.value.trim();
+      const users = readUsers();
+
+      if (mode === "register") {
+        if (users.some((u) => u.email === email)) {
+          msgEl.textContent = "Email này đã được đăng ký. Hãy chuyển sang Đăng nhập.";
+          return;
+        }
+        const newUser = { name: nameInput || email.split("@")[0], email, password };
+        users.push(newUser);
+        writeUsers(users);
+        msgEl.textContent = "Đăng ký thành công! Đang chuyển hướng...";
+        setTimeout(() => saveSessionAndContinue({ name: newUser.name, email: newUser.email, provider: "local" }), 350);
+        return;
+      }
+
+      const found = users.find((u) => u.email === email && u.password === password);
+      if (!found) {
+        msgEl.textContent = "Sai email hoặc mật khẩu (nếu chưa có tài khoản, hãy bấm Đăng ký).";
+        return;
+      }
+
+      msgEl.textContent = "Đăng nhập thành công! Đang chuyển hướng...";
+      setTimeout(() => saveSessionAndContinue({ name: found.name || email.split("@")[0], email: found.email, provider: "local" }), 350);
+    });
+  </script>
+</body>
+</html>
